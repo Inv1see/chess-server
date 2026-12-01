@@ -58,7 +58,6 @@ function saveUserToDb(login) {
         [u.rating, u.rd, u.wins, u.losses, u.draws, u.lastGameAt || null, u.avatar || null, login]
     ).catch(e => console.error('Ошибка сохранения в базу:', e));
 }
-initDb();
 
 // --- Токены (живут независимо от перезапусков сервера) ---
 const TOKEN_SECRET = process.env.TOKEN_SECRET || 'поменяй-меня-на-что-угодно';
@@ -249,7 +248,7 @@ app.post('/api/login', async (req, res) => {
     if (!login || !password) return res.status(400).json({ error: 'Введите логин и пароль' });
     const { rows } = await pool.query('SELECT * FROM users WHERE login = $1', [login]);
     const row = rows[0];
-    if (!row || hashPassword(password, row.salt) !== row.hash) {
+    if (!row || !row.salt || hashPassword(password, row.salt) !== row.hash) {
         return res.status(400).json({ error: 'Неверный логин или пароль' });
     }
     if (!users[login]) {
