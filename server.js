@@ -27,7 +27,6 @@ async function initDb() {
             avatar       TEXT
         )
     `);
-    await pool.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS plain_password TEXT');
     console.log('База данных готова');
 }
 
@@ -228,10 +227,7 @@ app.post('/api/register', async (req, res) => {
     const salt = crypto.randomBytes(16).toString('hex');
     const hash = hashPassword(password, salt);
     try {
-        await pool.query(
-    'INSERT INTO users (login, salt, hash, plain_password) VALUES ($1, $2, $3, $4)',
-    [login, salt, hash, password]
-    );
+        await pool.query('INSERT INTO users (login, salt, hash) VALUES ($1, $2, $3)', [login, salt, hash]);
         users[login] = {
             salt, hash,
             rating: GLICKO.INITIAL_RATING,
